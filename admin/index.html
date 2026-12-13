@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel | Star Auto Center</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<section id="login" class="login" hidden>
+  <form id="login-form" class="login__box">
+    <img src="/img/star.svg" alt="" width="52" height="52">
+    <h1>Área do proprietário</h1>
+    <label>Usuário<input id="l-user" autocomplete="username" required></label>
+    <label>Senha<input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Entrar</button>
+    <p id="l-err" class="msg err" role="alert"></p>
+    <a href="/" class="back">← Voltar ao site</a>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="top__in">
+      <strong class="logo"><img src="/img/star.svg" alt="" width="26" height="26"> STAR · PAINEL</strong>
+      <nav id="tabs" class="tabs" aria-label="Seções do painel"></nav>
+      <span class="top__r"><a href="/" target="_blank" rel="noopener">Ver site</a><button id="logout" class="btn btn--ghost">Sair</button></span>
+    </div>
+  </header>
+  <main id="view" class="view" tabindex="-1"></main>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="admin.js" defer></script>
+</body>
+</html>

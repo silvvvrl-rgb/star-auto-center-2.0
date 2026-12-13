@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Auto Center | Oficina e centro automotivo</title>
+<meta name="description" content="Star Auto Center: revisão, freios, suspensão, diagnóstico eletrônico e muito mais. Agende online.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="header" id="header">
+  <div class="wrap header__in">
+    <a class="brand" href="#inicio" aria-label="Star Auto Center - início">
+      <img src="img/star.svg" alt="" width="34" height="34">
+      <span class="brand__txt"><b data-c="brand_main">STAR</b><small data-c="brand_sub">AUTO CENTER</small></span>
+    </a>
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="nav" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#servicos">Serviços</a><a href="#sobre">Sobre</a><a href="#diferenciais">Diferenciais</a>
+      <a href="#galeria">Galeria</a><a href="#avaliacoes">Avaliações</a><a href="#contato">Contato</a>
+      <a class="btn btn--sm" href="#agendar">Agendar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+<section class="hero" id="inicio">
+  <img class="hero__img" id="hero-img" alt="" hidden>
+  <div class="hero__bg" aria-hidden="true"><i class="slash slash--1"></i><i class="slash slash--2"></i><img class="hero__star" src="img/star.svg" alt=""></div>
+  <div class="wrap hero__in">
+    <p class="eyebrow" data-c="hero_kicker">Centro automotivo</p>
+    <h1 data-c="hero_title">Cuidado de especialista para o seu carro</h1>
+    <p class="lead" data-c="hero_subtitle">Diagnóstico preciso, peças de qualidade e transparência em cada etapa.</p>
+    <div class="hero__cta"><a class="btn" href="#agendar">Agendar serviço</a><a class="btn btn--ghost" href="#servicos">Ver serviços</a></div>
+  </div>
+  <ul class="wrap hero__points" id="hero-points"></ul>
+</section>
+
+<section class="section" id="servicos">
+  <div class="wrap">
+    <header class="sec-head reveal"><span class="num">01</span><p class="eyebrow">O que fazemos</p><h2>Serviços</h2></header>
+    <div class="services" id="services"></div>
+  </div>
+</section>
+
+<section class="section section--alt" id="sobre">
+  <div class="wrap about">
+    <div class="about__media reveal"><img id="about-img" alt="" hidden><div class="about__ph" id="about-ph" aria-hidden="true"><img src="img/star.svg" alt=""></div></div>
+    <div class="about__txt reveal">
+      <span class="num">02</span><p class="eyebrow">Quem somos</p>
+      <h2 data-c="about_title">Sobre a Star Auto Center</h2>
+      <div id="about-text"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--light" id="diferenciais">
+  <div class="wrap">
+    <header class="sec-head reveal"><span class="num">03</span><p class="eyebrow">Por que a Star</p><h2>Diferenciais</h2></header>
+    <div class="diffs" id="diffs"></div>
+  </div>
+</section>
+
+<section class="section" id="galeria">
+  <div class="wrap">
+    <header class="sec-head reveal"><span class="num">04</span><p class="eyebrow">Nosso trabalho</p><h2>Galeria</h2></header>
+    <div class="gallery" id="gallery"></div>
+    <p class="empty" id="gallery-empty" hidden>Em breve, fotos dos nossos trabalhos.</p>
+  </div>
+</section>
+
+<section class="section section--alt" id="avaliacoes">
+  <div class="wrap">
+    <header class="sec-head reveal"><span class="num">05</span><p class="eyebrow">Quem confia</p><h2>Avaliações</h2></header>
+    <div class="reviews" id="reviews"></div>
+    <p class="empty" id="reviews-empty" hidden>As avaliações dos clientes aparecerão aqui.</p>
+  </div>
+</section>
+
+<section class="section" id="agendar">
+  <div class="wrap">
+    <header class="sec-head reveal"><span class="num">06</span><p class="eyebrow">Rápido e sem filas</p><h2>Agendamento</h2></header>
+    <div class="book">
+      <form id="booking" class="book__form" novalidate>
+        <fieldset><legend><span>1</span> Serviço</legend><div class="options" id="service-options"></div></fieldset>
+        <fieldset><legend><span>2</span> Data e horário</legend>
+          <label class="field">Data<input type="date" id="b-date" required></label>
+          <div class="slots" id="slots" role="group" aria-label="Horários disponíveis" aria-live="polite"><p class="hint">Escolha uma data para ver os horários.</p></div>
+        </fieldset>
+        <fieldset><legend><span>3</span> Seus dados</legend>
+          <div class="grid2">
+            <label class="field">Nome completo<input id="b-name" autocomplete="name" required minlength="2" maxlength="80"></label>
+            <label class="field">Telefone / WhatsApp<input id="b-phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(11) 99999-9999" maxlength="20"></label>
+          </div>
+          <label class="field">E-mail <em>(opcional)</em><input id="b-email" type="email" autocomplete="email" maxlength="120"></label>
+        </fieldset>
+        <fieldset><legend><span>4</span> Veículo</legend>
+          <div class="grid2">
+            <label class="field">Marca<input id="b-make" required maxlength="40" placeholder="Ex.: Volkswagen"></label>
+            <label class="field">Modelo<input id="b-model" required maxlength="60" placeholder="Ex.: Gol 1.6"></label>
+            <label class="field">Ano <em>(opcional)</em><input id="b-year" type="number" inputmode="numeric" min="1950" max="2100"></label>
+            <label class="field">Placa <em>(opcional)</em><input id="b-plate" maxlength="10" autocapitalize="characters"></label>
+          </div>
+          <label class="field">Observações <em>(opcional)</em><textarea id="b-notes" rows="3" maxlength="500" placeholder="Conte o que está acontecendo com o veículo"></textarea></label>
+        </fieldset>
+        <button class="btn" type="submit" id="b-submit">Solicitar agendamento</button>
+        <p class="status" id="b-status" role="status" aria-live="polite"></p>
+      </form>
+      <aside class="book__sum" aria-label="Resumo do agendamento">
+        <h3>Resumo</h3>
+        <dl><dt>Serviço</dt><dd id="sum-service">-</dd><dt>Data</dt><dd id="sum-date">-</dd><dt>Horário</dt><dd id="sum-time">-</dd></dl>
+        <p class="hint">Sua solicitação fica pendente até a confirmação da nossa equipe, que entrará em contato.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" id="contato">
+  <div class="wrap contact">
+    <div class="reveal">
+      <span class="num">07</span><p class="eyebrow">Fale com a gente</p><h2>Contato e localização</h2>
+      <ul class="clist" id="contact-list"></ul>
+      <h3 class="hrs-title">Horário de funcionamento</h3>
+      <ul class="hours" id="hours"></ul>
+      <p class="hint" id="hours-note"></p>
+    </div>
+    <div class="map reveal" id="map"></div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer__in">
+    <div class="brand"><img src="img/star.svg" alt="" width="28" height="28"><span class="brand__txt"><b data-c="brand_main">STAR</b><small data-c="brand_sub">AUTO CENTER</small></span></div>
+    <p data-c="footer_text">Qualidade e confiança para o seu veículo.</p>
+    <p class="footer__legal">© <span id="year"></span> Star Auto Center. Todos os direitos reservados. · <a href="/admin/">Área do proprietário</a></p>
+  </div>
+</footer>
+
+<dialog id="lightbox" aria-label="Imagem ampliada"><button id="lb-close" class="lb__x" aria-label="Fechar">×</button><img id="lb-img" alt=""><p id="lb-cap"></p></dialog>
+<script src="js/app.js" defer></script>
+</body>
+</html>
