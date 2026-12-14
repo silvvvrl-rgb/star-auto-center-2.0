@@ -17,7 +17,8 @@ const api = async (url, opts = {}) => {
   if (!r.ok) throw new Error(d.error || 'Não foi possível concluir.');
   return d;
 };
-const safeImg = (u) => (typeof u === 'string' && /^\/(?!\/)/.test(u) ? u : '');
+const safeImg = (u) => (typeof u === 'string' && /^(\/(?!\/)|https:\/\/[\w.-]+\.supabase\.co\/storage\/)/.test(u) ? u : '');
+
 const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const brDate = (s) => (s ? s.split('-').reverse().join('/') : '-');
