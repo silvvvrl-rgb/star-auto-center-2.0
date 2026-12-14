@@ -11,7 +11,8 @@ const el = (tag, props = {}, ...kids) => {
   kids.flat().forEach((c) => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
   return e;
 };
-const safeImg = (u) => (typeof u === 'string' && /^\/(?!\/)/.test(u) ? u : '');
+
+const safeImg = (u) => (typeof u === 'string' && /^(\/(?!\/)|https:\/\/[\w.-]+\.supabase\.co\/storage\/)/.test(u) ? u : '');
 const brDate = (s) => s.split('-').reverse().join('/');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const WD = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
