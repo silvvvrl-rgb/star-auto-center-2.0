@@ -1,3 +1,4 @@
+
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,12 +12,14 @@ const el = (tag, props = {}, ...kids) => {
   kids.flat().forEach((c) => c != null && e.append(c.nodeType ? c : document.createTextNode(c)));
   return e;
 };
+
 const api = async (url, opts = {}) => {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'fetch' }, ...opts });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || 'Não foi possível concluir.');
   return d;
 };
+
 const safeImg = (u) => (typeof u === 'string' && /^(\/(?!\/)|https:\/\/[\w.-]+\.supabase\.co\/storage\/)/.test(u) ? u : '');
 
 const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -39,6 +42,7 @@ let DATA = null;
 const state = { service: null, date: '', time: '' };
 
 function text(sel, v) { $$(sel).forEach((n) => { n.textContent = v; }); }
+
 function renderContent(c) {
   const g = (k) => (c[k] && c[k].trim()) || DEF[k] || '';
   $$('[data-c]').forEach((n) => { const k = n.dataset.c; const v = g(k); if (v) n.textContent = v; });
@@ -72,21 +76,54 @@ function renderServices(list) {
   }));
 }
 
+/* ---------- GALERIA COM VER MAIS ---------- */
 function renderGallery(list) {
   $('#gallery-empty').hidden = list.length > 0;
-  $('#gallery').replaceChildren(...list.map((g) => {
+
+  const gallery = $('#gallery');
+  const botao = $('#verMaisFotos');
+
+  gallery.classList.remove('show-all');
+
+  gallery.replaceChildren(...list.map((g) => {
     const src = safeImg(g.image);
     return el('figure', { class: 'reveal' },
-      el('button', { type: 'button', 'aria-label': 'Ampliar: ' + (g.title || 'imagem'), onclick: () => openLightbox(src, g.title, g.caption) },
-        el('img', { src, alt: g.title || g.caption || 'Trabalho realizado', loading: 'lazy' })),
-      g.title ? el('figcaption', {}, g.title) : null);
+      el('button', {
+        type: 'button',
+        'aria-label': 'Ampliar: ' + (g.title || 'imagem'),
+        onclick: () => openLightbox(src, g.title, g.caption)
+      },
+        el('img', {
+          src,
+          alt: g.title || g.caption || 'Trabalho realizado',
+          loading: 'lazy'
+        })
+      ),
+      g.title ? el('figcaption', {}, g.title) : null
+    );
   }));
+
+  // O botão só aparece quando existem mais de 4 fotos.
+  botao.hidden = list.length <= 4;
+  botao.textContent = 'VER MAIS FOTOS';
 }
+
 function openLightbox(src, title, cap) {
-  $('#lb-img').src = src; $('#lb-img').alt = title || '';
+  $('#lb-img').src = src;
+  $('#lb-img').alt = title || '';
   $('#lb-cap').textContent = [title, cap].filter(Boolean).join(' - ');
   $('#lightbox').showModal();
 }
+
+/* Clique no botão para mostrar ou esconder as fotos */
+$('#verMaisFotos').addEventListener('click', () => {
+  const gallery = $('#gallery');
+  const botao = $('#verMaisFotos');
+
+  const expandida = gallery.classList.toggle('show-all');
+
+  botao.textContent = expandida ? 'VER MENOS' : 'VER MAIS FOTOS';
+});
 
 function renderReviews(list) {
   $('#reviews-empty').hidden = list.length > 0;
@@ -117,74 +154,166 @@ function renderContact(c, hours) {
 
 /* ---------- agendamento ---------- */
 const dateInput = $('#b-date');
-const today = new Date(); const max = new Date(); max.setDate(max.getDate() + 60);
-dateInput.min = iso(today); dateInput.max = iso(max);
-const setStatus = (msg, kind) => { const s = $('#b-status'); s.textContent = msg; s.className = 'status ' + (kind || ''); };
+const today = new Date();
+const max = new Date();
+max.setDate(max.getDate() + 60);
+dateInput.min = iso(today);
+dateInput.max = iso(max);
+
+const setStatus = (msg, kind) => {
+  const s = $('#b-status');
+  s.textContent = msg;
+  s.className = 'status ' + (kind || '');
+};
 
 async function loadSlots() {
-  state.time = ''; $('#sum-time').textContent = '-';
-  state.date = dateInput.value; $('#sum-date').textContent = brDate(state.date);
+  state.time = '';
+  $('#sum-time').textContent = '-';
+  state.date = dateInput.value;
+  $('#sum-date').textContent = brDate(state.date);
   const box = $('#slots');
-  if (!state.date) { box.replaceChildren(el('p', { class: 'hint' }, 'Escolha uma data para ver os horários.')); return; }
+
+  if (!state.date) {
+    box.replaceChildren(el('p', { class: 'hint' }, 'Escolha uma data para ver os horários.'));
+    return;
+  }
+
   box.replaceChildren(el('p', { class: 'hint' }, 'Carregando horários...'));
+
   try {
     const { slots } = await api('/api/availability?date=' + encodeURIComponent(state.date));
-    if (!slots.length) { box.replaceChildren(el('p', { class: 'hint' }, 'Sem atendimento nesta data. Escolha outro dia.')); return; }
+    if (!slots.length) {
+      box.replaceChildren(el('p', { class: 'hint' }, 'Sem atendimento nesta data. Escolha outro dia.'));
+      return;
+    }
     box.replaceChildren(...slots.map((s) => {
       const inp = el('input', { type: 'radio', name: 'slot', value: s.time, disabled: !s.available });
-      inp.addEventListener('change', () => { state.time = s.time; $('#sum-time').textContent = s.time; });
+      inp.addEventListener('change', () => {
+        state.time = s.time;
+        $('#sum-time').textContent = s.time;
+      });
       return el('label', { class: 'opt' }, inp, el('span', {}, s.time));
     }));
-  } catch (e) { box.replaceChildren(el('p', { class: 'hint' }, e.message)); }
+  } catch (e) {
+    box.replaceChildren(el('p', { class: 'hint' }, e.message));
+  }
 }
+
 dateInput.addEventListener('change', loadSlots);
 
 $('#booking').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const form = ev.currentTarget;
+
   if (!state.service) return setStatus('Escolha um serviço.', 'err');
   if (!state.date || !state.time) return setStatus('Escolha a data e o horário.', 'err');
-  if (!form.checkValidity()) { form.reportValidity(); return; }
-  const btn = $('#b-submit'); btn.disabled = true; setStatus('Enviando...');
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    return;
+  }
+
+  const btn = $('#b-submit');
+  btn.disabled = true;
+  setStatus('Enviando...');
+
   try {
-    await api('/api/appointments', { method: 'POST', body: JSON.stringify({
-      service_id: state.service.id, date: state.date, time: state.time,
-      customer_name: $('#b-name').value, phone: $('#b-phone').value, email: $('#b-email').value,
-      vehicle_make: $('#b-make').value, vehicle_model: $('#b-model').value, vehicle_year: $('#b-year').value,
-      plate: $('#b-plate').value, notes: $('#b-notes').value }) });
+    await api('/api/appointments', {
+      method: 'POST',
+      body: JSON.stringify({
+        service_id: state.service.id,
+        date: state.date,
+        time: state.time,
+        customer_name: $('#b-name').value,
+        phone: $('#b-phone').value,
+        email: $('#b-email').value,
+        vehicle_make: $('#b-make').value,
+        vehicle_model: $('#b-model').value,
+        vehicle_year: $('#b-year').value,
+        plate: $('#b-plate').value,
+        notes: $('#b-notes').value
+      })
+    });
+
     setStatus(`Solicitação enviada para ${brDate(state.date)} às ${state.time}. Entraremos em contato para confirmar.`, 'ok');
-    form.reset(); state.service = null; state.time = ''; state.date = '';
-    ['service', 'date', 'time'].forEach((k) => { $('#sum-' + k).textContent = '-'; });
+    form.reset();
+    state.service = null;
+    state.time = '';
+    state.date = '';
+
+    ['service', 'date', 'time'].forEach((k) => {
+      $('#sum-' + k).textContent = '-';
+    });
+
     $('#slots').replaceChildren(el('p', { class: 'hint' }, 'Escolha uma data para ver os horários.'));
-  } catch (e) { setStatus(e.message, 'err'); loadSlots(); }
-  finally { btn.disabled = false; }
+  } catch (e) {
+    setStatus(e.message, 'err');
+    loadSlots();
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 /* ---------- interface ---------- */
-const header = $('#header'), nav = $('#nav'), burger = $('#burger');
+const header = $('#header');
+const nav = $('#nav');
+const burger = $('#burger');
+
 addEventListener('scroll', () => header.classList.toggle('solid', scrollY > 30), { passive: true });
+
 burger.addEventListener('click', () => {
   const open = nav.classList.toggle('open');
-  burger.setAttribute('aria-expanded', open); header.classList.toggle('menu-open', open);
+  burger.setAttribute('aria-expanded', open);
+  header.classList.toggle('menu-open', open);
   burger.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
 });
-nav.addEventListener('click', (e) => { if (e.target.closest('a')) { nav.classList.remove('open'); header.classList.remove('menu-open'); burger.setAttribute('aria-expanded', 'false'); } });
+
+nav.addEventListener('click', (e) => {
+  if (e.target.closest('a')) {
+    nav.classList.remove('open');
+    header.classList.remove('menu-open');
+    burger.setAttribute('aria-expanded', 'false');
+  }
+});
+
 $('#lb-close').addEventListener('click', () => $('#lightbox').close());
-$('#lightbox').addEventListener('click', (e) => { if (e.target.id === 'lightbox') e.target.close(); });
+
+$('#lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox') e.target.close();
+});
+
 $('#year').textContent = new Date().getFullYear();
 
 function observe() {
   const els = $$('.reveal:not(.in)');
-  if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+
+  if (!('IntersectionObserver' in window)) {
+    els.forEach((e) => e.classList.add('in'));
+    return;
+  }
+
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  }), { threshold: .12 });
+
   els.forEach((e) => io.observe(e));
 }
 
+/* ---------- inicialização ---------- */
 (async function init() {
   try {
     DATA = await api('/api/public');
-    renderContent(DATA.content); renderServices(DATA.services); renderGallery(DATA.gallery);
-    renderReviews(DATA.reviews); renderContact(DATA.content, DATA.hours);
-  } catch { renderContent({}); $('#services').replaceChildren(el('p', { class: 'empty' }, 'Não foi possível carregar os dados. Tente novamente em instantes.')); }
+    renderContent(DATA.content);
+    renderServices(DATA.services);
+    renderGallery(DATA.gallery);
+    renderReviews(DATA.reviews);
+    renderContact(DATA.content, DATA.hours);
+  } catch {
+    renderContent({});
+    $('#services').replaceChildren(el('p', { class: 'empty' }, 'Não foi possível carregar os dados. Tente novamente em instantes.'));
+  }
+
   observe();
 })();
